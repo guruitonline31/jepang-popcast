@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NihongoFlow — Belajar Bahasa Jepang Mandiri via Film & Podcast</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        jp: ['"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        washi: '#FAF8F5',
+                        washiCard: '#FFFFFF',
+                        indigoAi: {
+                            50: '#F0F4F8',
+                            100: '#D9E2EC',
+                            200: '#BCCCDC',
+                            600: '#2B4C7E',
+                            700: '#1E3A63',
+                            800: '#152A4A',
+                            900: '#0F1E36',
+                        },
+                        sakura: {
+                            50: '#FFF5F6',
+                            100: '#FFE3E8',
+                            500: '#E05A6D',
+                            600: '#C84356',
+                        },
+                        matcha: {
+                            50: '#F2F7F4',
+                            600: '#3D7A5D',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom utility styles for Japanese Ruby (Furigana) & Flashcard 3D flip */
+        ruby {
+            ruby-align: center;
+        }
+        rt {
+            font-size: 0.62em;
+            color: #64748B;
+            font-weight: 500;
+            user-select: none;
+        }
+        .hide-furigana rt {
+            visibility: hidden;
+        }
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        /* Subtle Japanese Washi paper texture feel */
+        body {
+            background-color: #FAF8F5;
+            background-image: radial-gradient(#E5E0D8 0.6px, transparent 0.6px);
+            background-size: 20px 20px;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1EFEA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('roadmap')">
+                    <div class="w-10 h-10 rounded-xl bg-indigoAi-700 text-white flex items-center justify-center font-jp font-bold text-xl shadow-sm">
+                        日
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg text-indigoAi-900 tracking-tight leading-none">NihongoFlow</h1>
+                        <p class="text-xs text-slate-500 mt-0.5">Imersi Film & Podcast Mandiri</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Tabs -->
+                <nav class="hidden md:flex items-center gap-1 bg-stone-100 p-1 rounded-xl">
+                    <button onclick="switchTab('roadmap')" id="nav-roadmap" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all bg-white text-indigoAi-800 shadow-sm">
+                        1. Roadmap & Kana
+                    </button>
+                    <button onclick="switchTab('studio')" id="nav-studio" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-indigoAi-800">
+                        2. Studio Film & Podcast
+                    </button>
+                    <button onclick="switchTab('practice')" id="nav-practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-indigoAi-800">
+                        3. Shadowing & Kuis
+                    </button>
+                    <button onclick="switchTab('vocab')" id="nav-vocab" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-indigoAi-800 flex items-center gap-1.5">
+                        4. Dek Kosakata
+                        <span id="vocab-badge" class="bg-sakura-500 text-white text-xs px-1.5 py-0.5 rounded-full font-semibold">0</span>
+                    </button>
+                    <button onclick="switchTab('guide')" id="nav-guide" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-indigoAi-800">
+                        5. Panduan Imersi
+                    </button>
+                </nav>
+
+                <!-- Speech Status Indicator -->
+                <div class="flex items-center gap-2">
+                    <button onclick="testJapaneseVoice()" title="Cek Suara Bahasa Jepang" class="text-xs bg-indigoAi-50 hover:bg-indigoAi-100 text-indigoAi-700 font-medium px-3 py-1.5 rounded-lg border border-indigoAi-200 transition flex items-center gap-1.5">
+                        <span>🔊</span>
+                        <span class="hidden sm:inline">Tes Audio JP</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Bottom/Scrollable Navigation -->
+            <div class="flex md:hidden overflow-x-auto gap-1.5 pb-2.5 pt-1 no-scrollbar">
+                <button onclick="switchTab('roadmap')" id="mnav-roadmap" class="mnav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigoAi-700 text-white">
+                    1. Roadmap & Kana
+                </button>
+                <button onclick="switchTab('studio')" id="mnav-studio" class="mnav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-600">
+                    2. Studio Film & Podcast
+                </button>
+                <button onclick="switchTab('practice')" id="mnav-practice" class="mnav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-600">
+                    3. Shadowing & Kuis
+                </button>
+                <button onclick="switchTab('vocab')" id="mnav-vocab" class="mnav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-600">
+                    4. Dek Kosakata (<span id="mvocab-badge">0</span>)
+                </button>
+                <button onclick="switchTab('guide')" id="mnav-guide" class="mnav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-600">
+                    5. Panduan
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: ROADMAP BELAJAR MANDIRI & INTERACTIVE KANA                     -->
+        <!-- ===================================================================== -->
+        <section id="tab-roadmap" class="tab-section space-y-8">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-indigoAi-800 via-indigoAi-700 to-indigoAi-900 rounded-2xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
+                <div class="relative z-10 max-w-3xl">
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-indigoAi-100 text-xs font-semibold tracking-wide mb-3">
+                        KURIKULUM MANDIRI BERBASIS IMERSI
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold leading-snug">
+                        Dari Nol Mutlak Hingga Paham Dialog Film & Podcast Jepang
+                    </h2>
+                    <p class="text-indigoAi-100 text-sm sm:text-base mt-2.5 leading-relaxed">
+                        Kunci mengerti penutur asli Jepang bukan sekadar menghafal buku teks, melainkan membiasakan telinga dengan ritme alami, kontraksi kata kasual, dan meniru intonasi (*shadowing*). Ikuti 4 tahap di bawah ini secara bertahap.
+                    </p>
+                    <div class="mt-5 flex flex-wrap gap-3">
+                        <button onclick="switchTab('studio')" class="bg-sakura-500 hover:bg-sakura-600 text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow transition flex items-center gap-2">
+                            <span>🎬</span> Mulai Latihan di Studio Film & Podcast
+                        </button>
+                        <a href="#kana-section" class="bg-white/10 hover:bg-white/20 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition">
+                            Pelajari Huruf Kana Dulu ↓
+                        </a>
+                    </div>
+                </div>
+                <div class="hidden lg:block absolute right-8 bottom-2 text-8xl font-jp font-bold text-white/10 select-none">
+                    日本語
+                </div>
+            </div>
+
+            <!-- 4-Stage Interactive Roadmap -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-indigoAi-900">Peta Jalan Belajar Mandiri (4 Tahap)</h3>
+                        <p class="text-sm text-slate-600">Tandai pencapaian Anda untuk melacak progres belajar mandiri.</p>
+                    </div>
+                    <div class="bg-white px-4 py-2 rounded-xl border border-stone-200 flex items-center gap-3 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500">Progres Tahap:</span>
+                        <div class="w-28 bg-stone-200 h-2 rounded-full overflow-hidden">
+                            <div id="roadmap-progress-bar" class="bg-matcha-600 h-full transition-all duration-300" style="width: 25%"></div>
+                        </div>
+                        <span id="roadmap-progress-text" class="text-xs font-bold text-matcha-600">1/4</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="roadmap-cards">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Interactive Hiragana & Katakana Reference Chart -->
+            <div id="kana-section" class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-7 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 pb-4 mb-5">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-indigoAi-900 flex items-center gap-2">
+                            <span>あ</span> Tabel Huruf Dasar (Hiragana & Katakana)
+                        </h3>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Klik huruf mana saja untuk mendengarkan pelafalan asli Jepang. Wajib dikuasai agar tidak bergantung pada Romaji!
+                        </p>
+                    </div>
+                    <div class="flex bg-stone-100 p-1 rounded-xl self-start">
+                        <button onclick="setKanaMode('hiragana')" id="btn-hiragana" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-indigoAi-700 text-white shadow-sm transition">
+                            Hiragana (ひらがな)
+                        </button>
+                        <button onclick="setKanaMode('katakana')" id="btn-katakana" class="px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-indigoAi-800 transition">
+                            Katakana (カタカナ)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kana Grid -->
+                <div id="kana-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 sm:gap-2.5">
+                    <!-- Populated via JS -->
+                </div>
+
+                <div class="mt-4 bg-indigoAi-50/70 rounded-xl p-3.5 text-xs text-indigoAi-800 flex items-start gap-2.5">
+                    <span class="text-base">💡</span>
+                    <p>
+                        <strong>Tips Membaca Cepat:</strong> <em>Hiragana</em> dipakai untuk kata asli Jepang dan partikel tata bahasa (は, を, に). <em>Katakana</em> dipakai untuk kata serapan asing yang sering muncul di podcast & film modern (misal: コーヒー <em>kōhī</em> = kopi, アニメ <em>anime</em>).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: STUDIO BELAJAR FILM & PODCAST (CORE INTERACTIVE FEATURE)       -->
+        <!-- ===================================================================== -->
+        <section id="tab-studio" class="tab-section hidden space-y-6">
+            <!-- Filter & Episode Selector Bar -->
+            <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sakura-600">Studio Imersi Audio & Skrip</span>
+                        <h2 class="text-xl font-bold text-indigoAi-900">Pilih Episode Podcast atau Adegan Film</h2>
+                    </div>
+                    <!-- Level & Format Filters -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterEpisodes('all')" class="ep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigoAi-700 text-white" data-filter="all">Semua (6)</button>
+                        <button onclick="filterEpisodes('N5')" class="ep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-600 hover:bg-stone-200" data-filter="N5">Pemula (N5)</button>
+                        <button onclick="filterEpisodes('N4-N3')" class="ep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-600 hover:bg-stone-200" data-filter="N4-N3">Menengah (N4-N3)</button>
+                        <button onclick="filterEpisodes('Natural')" class="ep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-600 hover:bg-stone-200" data-filter="Natural">Film Kasual / Anime</button>
+                    </div>
+                </div>
+
+                <!-- Horizontal Episode Cards -->
+                <div id="episode-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Main Interactive Player & Grammar Inspector Split View -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left Column: Interactive Transcript Player (7 cols on lg) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+                    <!-- Player Header & Controls -->
+                    <div class="bg-indigoAi-900 text-white p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span id="active-ep-type" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-sakura-500 text-white">PODCAST</span>
+                                <span id="active-ep-level" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-white/15 text-indigoAi-100">Pemula N5</span>
+                            </div>
+                            <span id="active-ep-context" class="text-xs text-indigoAi-200">Konteks: Obrolan Santai</span>
+                        </div>
+                        <h3 id="active-ep-title" class="text-lg sm:text-xl font-bold">Judul Episode</h3>
+                        <p id="active-ep-desc" class="text-xs sm:text-sm text-indigoAi-200 mt-1">Deskripsi singkat adegan atau topik podcast.</p>
+
+                        <!-- Audio Controls Bar -->
+                        <div class="mt-4 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <button id="btn-play-all" onclick="togglePlayAll()" class="bg-sakura-500 hover:bg-sakura-600 text-white font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-2 shadow transition">
+                                    <span id="play-all-icon">▶</span>
+                                    <span id="play-all-text">Putar Semua Dialog</span>
+                                </button>
+                                <button onclick="stopAudio()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-xl text-sm font-medium transition" title="Hentikan Audio">
+                                    ⏹ Stop
+                                </button>
+                            </div>
+
+                            <!-- Speed Selector -->
+                            <div class="flex items-center gap-1.5 bg-indigoAi-800 p-1 rounded-xl border border-white/10">
+                                <span class="text-xs text-indigoAi-200 pl-2">Kecepatan:</span>
+                                <button onclick="setPlaybackSpeed(0.7)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-indigoAi-200 hover:text-white" data-speed="0.7">0.7x Lambat</button>
+                                <button onclick="setPlaybackSpeed(1.0)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-indigoAi-900 shadow-sm" data-speed="1.0">1.0x Normal</button>
+                                <button onclick="setPlaybackSpeed(1.2)" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-indigoAi-200 hover:text-white" data-speed="1.2">1.2x Cepat</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Display Aid Toggles (Furigana, Romaji, Translation) -->
+                    <div class="bg-stone-50 px-4 py-2.5 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-semibold text-slate-500">Bantuan Baca:</span>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                <input type="checkbox" id="toggle-furigana" checked onchange="updateDisplayToggles()" class="rounded text-indigoAi-600 focus:ring-indigoAi-500">
+                                <span class="font-medium text-slate-700">Furigana (Cara Baca Kanji)</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                <input type="checkbox" id="toggle-romaji" checked onchange="updateDisplayToggles()" class="rounded text-indigoAi-600 focus:ring-indigoAi-500">
+                                <span class="font-medium text-slate-700">Romaji</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                <input type="checkbox" id="toggle-translation" checked onchange="updateDisplayToggles()" class="rounded text-indigoAi-600 focus:ring-indigoAi-500">
+                                <span class="font-medium text-slate-700">Arti Indonesia</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Dialogue Lines List -->
+                    <div id="transcript-lines-container" class="divide-y divide-stone-100 max-h-[620px] overflow-y-auto p-3 sm:p-4 space-y-2">
+                        <!-- Dialogue lines injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Sentence & Grammar Breakdown Card (5 cols on lg) -->
+                <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+                    <div id="breakdown-panel" class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
+                            <div>
+                                <span class="text-xs font-bold text-indigoAi-600 uppercase tracking-wider">Bedah Kalimat & Nuansa</span>
+                                <h4 class="text-base font-bold text-slate-900">Analisis Tata Bahasa & Kosakata</h4>
+                            </div>
+                            <span id="breakdown-register-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                Kasual / Futsuukei
+                            </span>
+                        </div>
+
+                        <!-- Selected Line Preview -->
+                        <div class="bg-indigoAi-50/70 rounded-xl p-3.5 mb-4 border border-indigoAi-100">
+                            <div class="flex items-start justify-between gap-2">
+                                <p id="bd-japanese" class="font-jp text-lg font-bold text-indigoAi-900 leading-relaxed">
+                                    Klik salah satu baris dialog di samping untuk membedah tata bahasa & kosakatanya.
+                                </p>
+                                <button id="bd-speak-btn" onclick="speakSelectedBreakdown()" class="shrink-0 w-9 h-9 rounded-lg bg-indigoAi-700 hover:bg-indigoAi-800 text-white flex items-center justify-center shadow-sm transition" title="Dengarkan Kalimat Ini">
+                                    🔊
+                                </button>
+                            </div>
+                            <p id="bd-romaji" class="text-xs text-slate-500 mt-1 italic"></p>
+                            <p id="bd-translation" class="text-sm font-medium text-slate-800 mt-1.5"></p>
+                        </div>
+
+                        <!-- Nuance & Movie/Podcast Usage Note -->
+                        <div class="mb-4">
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">🎬 Catatan Nuansa Film / Podcast</h5>
+                            <div id="bd-nuance" class="text-sm text-slate-700 bg-stone-50 p-3 rounded-xl border border-stone-200/80 leading-relaxed">
+                                Pilih baris dialog untuk melihat penjelasan mengapa penutur asli mengucapkan kalimat tersebut (misalnya: penghilangan partikel, bentuk singkatan, atau tingkat kesopanan).
+                            </div>
+                        </div>
+
+                        <!-- Grammar & Particle Breakdown -->
+                        <div class="mb-4">
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">🧩 Partikel & Pola Kalimat</h5>
+                            <div id="bd-grammar-list" class="space-y-2">
+                                <!-- Grammar items injected via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Key Vocabulary with Save to Deck Button -->
+                        <div>
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">📚 Kosakata Kunci (Klik "+ Simpan" ke Dek)</h5>
+                            <div id="bd-vocab-list" class="space-y-2">
+                                <!-- Vocab cards injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Jump to Practice Button -->
+                    <div class="bg-sakura-50 border border-sakura-100 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-sm font-bold text-sakura-600">Sudah paham dialog episode ini?</p>
+                            <p class="text-xs text-slate-600">Uji pelafalan (Shadowing) & pemahamanmu sekarang!</p>
+                        </div>
+                        <button onclick="switchTab('practice')" class="shrink-0 bg-sakura-500 hover:bg-sakura-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition">
+                            Latihan Aktif →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: MODE LATIHAN AKTIF (SHADOWING & LISTENING QUIZ)                -->
+        <!-- ===================================================================== -->
+        <section id="tab-practice" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-matcha-600">Latihan Aktif Berbicara & Mendengar</span>
+                        <h2 class="text-xl font-bold text-indigoAi-900">Shadowing & Kuis Pemahaman Audio</h2>
+                        <p class="text-sm text-slate-600 mt-0.5">
+                            Materi latihan diambil dari episode aktif: <strong id="practice-ep-name" class="text-indigoAi-700">Episode 1</strong>
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-semibold text-slate-500">Ganti Episode:</label>
+                        <select id="practice-ep-select" onchange="changeEpisodeFromPractice(this.value)" class="text-xs font-semibold bg-stone-100 border border-stone-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigoAi-500">
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Two-Column Practice Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                    
+                    <!-- Left: Shadowing Speaking Studio -->
+                    <div class="bg-indigoAi-50/50 rounded-2xl border border-indigoAi-100 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-3 py-1 rounded-full bg-indigoAi-700 text-white text-xs font-bold">🎙️ STUDIO SHADOWING</span>
+                                <span id="shadow-line-counter" class="text-xs font-semibold text-indigoAi-700">Kalimat 1 / 4</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                                <strong>Cara Shadowing:</strong> Dengarkan audio asli, perhatikan naik-turun nadanya, lalu tekan tombol mikrofon dan tirukan secepat & semirip mungkin!
+                            </p>
+
+                            <!-- Target Sentence Card -->
+                            <div class="bg-white rounded-xl p-4 border border-indigoAi-100 shadow-sm mb-4">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span id="shadow-speaker" class="text-xs font-bold text-sakura-600">Pembicara</span>
+                                    <button onclick="playShadowTarget()" class="text-xs bg-indigoAi-100 hover:bg-indigoAi-200 text-indigoAi-800 font-semibold px-3 py-1 rounded-lg transition">
+                                        🔊 Dengarkan Contoh
+                                    </button>
+                                </div>
+                                <p id="shadow-jp" class="font-jp text-xl font-bold text-indigoAi-900 mt-2 leading-relaxed">...</p>
+                                <p id="shadow-romaji" class="text-xs text-slate-500 italic mt-1">...</p>
+                                <p id="shadow-id" class="text-sm text-slate-700 mt-2 pt-2 border-t border-stone-100">...</p>
+                            </div>
+
+                            <!-- Microphone Recognition Box -->
+                            <div class="bg-white rounded-xl p-4 border border-stone-200 text-center space-y-3">
+                                <button id="btn-record-shadow" onclick="startShadowRecognition()" class="w-full py-3 px-4 rounded-xl bg-sakura-500 hover:bg-sakura-600 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                                    <span id="mic-icon">🎤</span>
+                                    <span id="mic-btn-text">Mulai Bicara & Cek Pelafalan</span>
+                                </button>
+                                <div id="shadow-result-box" class="hidden text-left bg-stone-50 rounded-xl p-3 border border-stone-200">
+                                    <p class="text-xs text-slate-500">Yang terdengar oleh sistem:</p>
+                                    <p id="shadow-recognized-text" class="font-jp text-base font-bold text-slate-800 mt-0.5">-</p>
+                                    <p id="shadow-feedback-msg" class="text-xs font-semibold mt-1.5"></p>
+                                </div>
+                                <p id="speech-rec-support-note" class="text-[11px] text-slate-400">
+                                    *Menggunakan pengenalan suara browser (ja-JP). Jika mikrofon tidak tersedia, gunakan tombol "Dengarkan Contoh" dan tirukan secara mandiri.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Next / Prev Sentence Navigation -->
+                        <div class="flex items-center justify-between mt-5 pt-4 border-t border-indigoAi-100">
+                            <button onclick="prevShadowLine()" class="px-4 py-2 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-slate-700 hover:bg-stone-50">
+                                ← Kalimat Sebelumnya
+                            </button>
+                            <button onclick="nextShadowLine()" class="px-4 py-2 rounded-xl bg-indigoAi-700 text-white text-xs font-semibold hover:bg-indigoAi-800">
+                                Kalimat Berikutnya →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Listening Comprehension Quiz (Blind Listening) -->
+                    <div class="bg-matcha-50/60 rounded-2xl border border-emerald-200/70 p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-3 py-1 rounded-full bg-matcha-600 text-white text-xs font-bold">👂 KUIS PENDENGARAN (TANPA TEKS)</span>
+                                <span id="quiz-score-badge" class="text-xs font-bold text-matcha-600">Skor: 0</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                                Latih telinga Anda menangkap makna tanpa melihat transkrip. Putar klip audio di bawah ini, lalu pilih maksud yang paling tepat!
+                            </p>
+
+                            <!-- Blind Audio Player Box -->
+                            <div class="bg-white rounded-xl p-5 border border-emerald-200/80 shadow-sm text-center mb-4">
+                                <button onclick="playQuizAudio()" class="mx-auto bg-matcha-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-2xl shadow-md transition flex items-center gap-2.5 text-sm">
+                                    <span class="text-lg">🔊</span>
+                                    <span>Putar Audio Misteri</span>
+                                </button>
+                                <div class="mt-2 flex justify-center gap-2">
+                                    <button onclick="playQuizAudio(0.7)" class="text-xs text-matcha-600 hover:underline font-medium">Putar Lambat (0.7x)</button>
+                                    <span class="text-slate-300">|</span>
+                                    <button onclick="revealQuizTranscript()" class="text-xs text-slate-500 hover:underline">Intip Teks Jepang</button>
+                                </div>
+                                <div id="quiz-revealed-text" class="hidden mt-3 pt-3 border-t border-stone-100">
+                                    <p id="quiz-jp-reveal" class="font-jp font-bold text-indigoAi-900 text-base"></p>
+                                    <p id="quiz-romaji-reveal" class="text-xs text-slate-500 italic"></p>
+                                </div>
+                            </div>
+
+                            <!-- Multiple Choice Options -->
+                            <div id="quiz-options-container" class="space-y-2.5">
+                                <!-- Options injected via JS -->
+                            </div>
+
+                            <div id="quiz-feedback" class="hidden mt-3 p-3 rounded-xl text-xs font-semibold"></div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-emerald-200/60 flex justify-end">
+                            <button onclick="nextQuizQuestion()" class="px-4 py-2 rounded-xl bg-matcha-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                                Soal Pendengaran Berikutnya →
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: DEK KOSAKATA PRIBADI (SAVED VOCAB & FLASHCARDS)                -->
+        <!-- ===================================================================== -->
+        <section id="tab-vocab" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 pb-4 mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sakura-600">Memori Jangka Panjang</span>
+                        <h2 class="text-xl font-bold text-indigoAi-900">Dek Kosakata & Kartu Hafalan (Flashcards)</h2>
+                        <p class="text-sm text-slate-600 mt-0.5">
+                            Simpan kata-kata baru dari dialog film & podcast untuk diulang setiap hari.
+                        </p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="resetDefaultVocab()" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-slate-600 hover:bg-stone-50">
+                            Muat Kosakata Bawaan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Flashcard Study Area -->
+                <div class="max-w-xl mx-auto mb-8">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+                        <span>Mode Kartu Hafalan (Klik kartu untuk membalik)</span>
+                        <span id="flashcard-counter">Kartu 1 dari 1</span>
+                    </div>
+
+                    <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer select-none h-64 w-full">
+                        <div id="flashcard-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                            <!-- Front Side -->
+                            <div class="absolute inset-0 backface-hidden bg-gradient-to-br from-indigoAi-800 to-indigoAi-900 text-white rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-md border border-indigoAi-700">
+                                <span id="fc-tag" class="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-medium mb-3">Kosakata Film</span>
+                                <h3 id="fc-front-jp" class="font-jp text-3xl sm:text-4xl font-bold tracking-wide">お疲れ様</h3>
+                                <p id="fc-front-reading" class="text-sm text-indigoAi-200 mt-2">おつかれさま (otsukaresama)</p>
+                                <button onclick="event.stopPropagation(); speakCurrentFlashcard();" class="mt-4 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center gap-1.5 transition">
+                                    <span>🔊</span> Dengarkan
+                                </button>
+                                <span class="absolute bottom-3 text-[11px] text-indigoAi-300">Ketuk kartu untuk melihat arti & contoh →</span>
+                            </div>
+
+                            <!-- Back Side -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-md border-2 border-indigoAi-600">
+                                <span class="text-xs font-bold uppercase tracking-wider text-sakura-600 mb-1">Arti Bahasa Indonesia</span>
+                                <h4 id="fc-back-meaning" class="text-xl sm:text-2xl font-bold text-slate-900">Terima kasih atas kerja kerasnya</h4>
+                                <div class="mt-4 bg-stone-50 p-3 rounded-xl border border-stone-200 w-full">
+                                    <p class="text-[11px] font-semibold text-slate-400 uppercase">Catatan Penggunaan:</p>
+                                    <p id="fc-back-note" class="text-xs text-slate-700 mt-1">Sangat sering diucapkan di akhir kerja atau saat berpisah dengan rekan.</p>
+                                </div>
+                                <span class="absolute bottom-3 text-[11px] text-slate-400">← Ketuk untuk kembali</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Flashcard Navigation Controls -->
+                    <div class="flex items-center justify-between gap-3 mt-4">
+                        <button onclick="prevFlashcard()" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 font-semibold text-xs transition">
+                            ← Sebelumnya
+                        </button>
+                        <button onclick="speakCurrentFlashcard()" class="px-4 py-2.5 rounded-xl bg-indigoAi-100 hover:bg-indigoAi-200 text-indigoAi-800 font-semibold text-xs transition">
+                            🔊 Suara
+                        </button>
+                        <button onclick="nextFlashcard()" class="flex-1 py-2.5 rounded-xl bg-indigoAi-700 hover:bg-indigoAi-800 text-white font-semibold text-xs transition">
+                            Berikutnya →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Saved Vocabulary Table / List -->
+                <div>
+                    <h3 class="text-base font-bold text-indigoAi-900 mb-3">Daftar Semua Kosakata Tersimpan</h3>
+                    <div id="saved-vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 5: PANDUAN STRATEGI BELAJAR FILM & PODCAST                        -->
+        <!-- ===================================================================== -->
+        <section id="tab-guide" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="border-b border-stone-100 pb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigoAi-600">Metode Imersi Efektif</span>
+                    <h2 class="text-2xl font-bold text-indigoAi-900 mt-1">Panduan Belajar Bahasa Jepang Lewat Film & Podcast</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Menonton anime atau mendengar podcast saja tidak otomatis membuat kita lancar jika caranya pasif. Terapkan strategi berikut agar progres Anda melesat:
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="p-5 rounded-2xl bg-indigoAi-50/60 border border-indigoAi-100 space-y-2">
+                        <div class="w-9 h-9 rounded-xl bg-indigoAi-700 text-white flex items-center justify-center font-bold">1</div>
+                        <h3 class="font-bold text-indigoAi-900 text-base">Active Listening vs Passive Listening</h3>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Active Listening (15-20 menit/hari):</strong> Gunakan fitur <em>Studio Film & Podcast</em> di web ini. Dengarkan kalimat pendek, bedah partikelnya, dan pahami konteksnya.<br>
+                            <strong>Passive Listening (Saat santai/perjalanan):</strong> Putar ulang podcast yang <em>sudah pernah</em> Anda pelajari sebelumnya agar otak otomatis mengenali polanya tanpa berpikir keras.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-sakura-50/70 border border-sakura-100 space-y-2">
+                        <div class="w-9 h-9 rounded-xl bg-sakura-500 text-white flex items-center justify-center font-bold">2</div>
+                        <h3 class="font-bold text-sakura-600 text-base">Teknik Shadowing (Kunci Lancar Bicara)</h3>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Jangan tunggu sampai hafal ribuan kanji untuk mulai berbicara! Tirukan ucapan aktor/podcaster 0,5 detik setelah mereka bicara. Fokuslah meniru <strong>emosi, jeda napas, dan pitch accent</strong>, bukan sekadar membaca huruf.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-matcha-50/70 border border-emerald-200/70 space-y-2">
+                        <div class="w-9 h-9 rounded-xl bg-matcha-600 text-white flex items-center justify-center font-bold">3</div>
+                        <h3 class="font-bold text-matcha-600 text-base">Waspadai Bahasa Anime vs Kehidupan Nyata</h3>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Anime aksi sering memakai kata ganti kasar seperti <em>ore</em> (俺), <em>temee</em>, atau akhiran <em>~ze / ~zo</em> yang tidak sopan di dunia nyata. Untuk percakapan sehari-hari yang aman dan natural, utamakan <strong>Podcast obrolan santai</strong> atau <strong>Film/Anime genre Slice of Life (kehidupan sehari-hari)</strong>.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/70 space-y-2">
+                        <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center font-bold">4</div>
+                        <h3 class="font-bold text-amber-800 text-base">Aturan 3 Kali Putar (Metode Subtitel)</h3>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            1. <strong>Putaran 1:</strong> Matikan terjemahan Indonesia, dengarkan sambil tebak konteks.<br>
+                            2. <strong>Putaran 2:</strong> Nyalakan Furigana & Arti Indonesia, catat kosakata penting ke <em>Dek Kosakata</em>.<br>
+                            3. <strong>Putaran 3:</strong> Matikan semua teks bantuan dan dengarkan lagi — rasakan sensasi otak Anda langsung paham!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Recommended External Resources by Level -->
+                <div class="pt-4">
+                    <h3 class="text-lg font-bold text-indigoAi-900 mb-3">🎯 Rekomendasi Tontonan & Podcast Asli Berdasarkan Level</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="border border-stone-200 rounded-xl p-4 bg-stone-50/50">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Level Nol - Pemula (N5)</span>
+                            <h4 class="font-bold text-slate-900 mt-2">Podcast & Anime Ramah Pemula</h4>
+                            <ul class="text-xs text-slate-600 space-y-1.5 mt-2 list-disc pl-4">
+                                <li><strong>Nihongo con Teppei (Beginner):</strong> Episode 4 menit, kosakata diulang-ulang dengan artikulasi super jelas.</li>
+                                <li><strong>Shirokuma Cafe (Anime):</strong> Percakapan kafe sehari-hari dengan tempo lambat & sopan.</li>
+                                <li><strong>Chi's Sweet Home:</strong> Kalimat pendek dan ekspresif untuk melatih telinga dasar.</li>
+                            </ul>
+                        </div>
+                        <div class="border border-stone-200 rounded-xl p-4 bg-stone-50/50">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigoAi-100 text-indigoAi-800">Level Menengah (N4 - N3)</span>
+                            <h4 class="font-bold text-slate-900 mt-2">Percakapan Natural Sehari-hari</h4>
+                            <ul class="text-xs text-slate-600 space-y-1.5 mt-2 list-disc pl-4">
+                                <li><strong>YUYU no Nihongo Podcast:</strong> Topik budaya Jepang dengan penjelasan mudah dipahami.</li>
+                                <li><strong>Midnight Diner (Shinya Shokudo - Netflix):</strong> Drama kehidupan nyata dengan dialog restoran yang sangat autentik.</li>
+                                <li><strong>Barakamon / Non Non Biyori:</strong> Anime kehidupan desa yang penuh kosakata harian.</li>
+                            </ul>
+                        </div>
+                        <div class="border border-stone-200 rounded-xl p-4 bg-stone-50/50">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded bg-sakura-100 text-sakura-600">Level Lanjut (N2+)</span>
+                            <h4 class="font-bold text-slate-900 mt-2">Kecepatan Native & Slang</h4>
+                            <ul class="text-xs text-slate-600 space-y-1.5 mt-2 list-disc pl-4">
+                                <li><strong>Bilingual News / Let's Talk in Japanese:</strong> Diskusi berita & opini dengan kecepatan penutur asli.</li>
+                                <li><strong>Terrace House (Reality Show):</strong> Sumber terbaik mempelajari bahasa gaul anak muda Tokyo & reaksi spontan (<em>aizuchi</em>).</li>
+                                <li><strong>Film Karya Hirokazu Kore-eda:</strong> Dialog keluarga yang sangat alami tanpa dibuat-buat.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 mt-12 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-medium text-slate-700">NihongoFlow — Platform Belajar Mandiri Bahasa Jepang Berbasis Film & Podcast</p>
+            <p class="mt-1">Gunakan browser modern (Chrome / Edge / Safari) untuk dukungan suara Jepang (Web Speech API) terbaik.</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC & DATA                                   -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. DATASET: ROADMAP & KANA (HIRAGANA / KATAKANA)
+        // ---------------------------------------------------------------------
+        const ROADMAP_STAGES = [
+            {
+                id: 'stage1',
+                step: 'TAHAP 1',
+                title: 'Hiragana, Katakana & Bunyi Dasar',
+                duration: 'Minggu 1–2',
+                desc: 'Kuasai 46 huruf Hiragana & Katakana serta pelafalan vokal Jepang (a, i, u, e, o) yang pendek dan jelas.',
+                actionText: 'Buka Tabel Kana ↓',
+                action: () => document.getElementById('kana-section').scrollIntoView({ behavior: 'smooth' })
+            },
+            {
+                id: 'stage2',
+                step: 'TAHAP 2',
+                title: 'Pola Kalimat Inti & Partikel',
+                duration: 'Minggu 3–6',
+                desc: 'Pahami struktur Subjek-Objek-Predikat (SOV) dan fungsi partikel wajib (は wa, を o, に ni, で de, が ga).',
+                actionText: 'Mulai Episode N5 →',
+                action: () => { switchTab('studio'); selectEpisode('ep1'); }
+            },
+            {
+                id: 'stage3',
+                step: 'TAHAP 3',
+                title: 'Latihan Mendengar Podcast Lambat',
+                duration: 'Bulan 2–3',
+                desc: 'Biasakan telinga dengan podcast kecepatan 0.7x - 1.0x tanpa melihat terjemahan Indonesia secara langsung.',
+                actionText: 'Coba Podcast N4 →',
+                action: () => { switchTab('studio'); selectEpisode('ep3'); }
+            },
+            {
+                id: 'stage4',
+                step: 'TAHAP 4',
+                title: 'Dialog Film Kasual & Shadowing',
+                duration: 'Bulan 4+',
+                desc: 'Kuasai kontraksi bahasa lisan (~chau, ~teru, ~janai) lewat adegan film/anime dan latih kelancaran bicara.',
+                actionText: 'Bedah Adegan Film →',
+                action: () => { switchTab('studio'); selectEpisode('ep5'); }
+            }
+        ];
+
+        const KANA_DATA = [
+            { r: 'a', h: 'あ', k: 'ア' }, { r: 'i', h: 'い', k: 'イ' }, { r: 'u', h: 'う', k: 'ウ' }, { r: 'e', h: 'え', k: 'エ' }, { r: 'o', h: 'お', k: 'オ' },
+            { r: 'ka', h: 'か', k: 'カ' }, { r: 'ki', h: 'き', k: 'キ' }, { r: 'ku', h: 'く', k: 'ク' }, { r: 'ke', h: 'け', k: 'ケ' }, { r: 'ko', h: 'こ', k: 'コ' },
+            { r: 'sa', h: 'さ', k: 'サ' }, { r: 'shi', h: 'し', k: 'シ' }, { r: 'su', h: 'す', k: 'ス' }, { r: 'se', h: 'せ', k: 'セ' }, { r: 'so', h: 'そ', k: 'ソ' },
+            { r: 'ta', h: 'た', k: 'タ' }, { r: 'chi', h: 'ち', k: 'チ' }, { r: 'tsu', h: 'つ', k: 'ツ' }, { r: 'te', h: 'て', k: 'テ' }, { r: 'to', h: 'と', k: 'ト' },
+            { r: 'na', h: 'な', k: 'ナ' }, { r: 'ni', h: 'に', k: 'ニ' }, { r: 'nu', h: 'ぬ', k: 'ヌ' }, { r: 'ne', h: 'ね', k: 'ネ' }, { r: 'no', h: 'の', k: 'ノ' },
+            { r: 'ha', h: 'は', k: 'ハ' }, { r: 'hi', h: 'ひ', k: 'ヒ' }, { r: 'fu', h: 'ふ', k: 'フ' }, { r: 'he', h: 'へ', k: 'ヘ' }, { r: 'ho', h: 'ほ', k: 'ホ' },
+            { r: 'ma', h: 'ま', k: 'マ' }, { r: 'mi', h: 'み', k: 'ミ' }, { r: 'mu', h: 'む', k: 'ム' }, { r: 'me', h: 'め', k: 'メ' }, { r: 'mo', h: 'も', k: 'モ' },
+            { r: 'ya', h: 'や', k: 'ヤ' }, { r: 'yu', h: 'ゆ', k: 'ユ' }, { r: 'yo', h: 'よ', k: 'ヨ' },
+            { r: 'ra', h: 'ら', k: 'ラ' }, { r: 'ri', h: 'り', k: 'リ' }, { r: 'ru', h: 'る', k: 'ル' }, { r: 're', h: 'れ', k: 'レ' }, { r: 'ro', h: 'ろ', k: 'ロ' },
+            { r: 'wa', h: 'わ', k: 'ワ' }, { r: 'wo (o)', h: 'を', k: 'ヲ' }, { r: 'n', h: 'ん', k: 'ン' }
+        ];
+
+        // ---------------------------------------------------------------------
+        // 2. DATASET: MOVIE & PODCAST EPISODES (AUTHENTIC JAPANESE + INDONESIAN)
+        // ---------------------------------------------------------------------
+        const EPISODES = [
+            {
+                id: 'ep1',
+                type: 'PODCAST',
+                level: 'N5',
+                levelLabel: 'Pemula (N5)',
+                title: 'Podcast Pagi: Kopi & Rutinitas Harian',
+                context: 'Monolog Podcast Lambat & Jelas',
+                desc: 'Host podcast bercerita tentang kebiasaan pagi sebelum berangkat kerja dengan kosakata dasar N5.',
+                lines: [
+                    {
+                        speaker: 'Host (Kenji)',
+                        plainJp: 'みなさん、おはようございます。今日もいい天気ですね。',
+                        rubyHtml: 'みなさん、おはようございます。<ruby>今日<rt>きょう</rt></ruby>もいい<ruby>天気<rt>てんき</rt></ruby>ですね。',
+                        romaji: 'Minasan, ohayō gozaimasu. Kyō mo ii tenki desu ne.',
+                        translation: 'Semuanya, selamat pagi. Hari ini juga cuacanya cerah ya.',
+                        register: 'Sopan (Teineigo)',
+                        nuance: 'Partikel akhir "ne" (ね) di sini sangat khas percakapan Jepang untuk mencari persetujuan hangat dari pendengar, mirip kata "ya kan?" dalam bahasa Indonesia.',
+                        grammar: [
+                            { tag: 'も (mo)', exp: 'Partikel yang berarti "juga". Menggantikan partikel は/が.' },
+                            { tag: '〜ですね (desu ne)', exp: 'Akhiran sopan untuk menegaskan pendapat sambil mengajak lawan bicara setuju.' }
+                        ],
+                        vocab: [
+                            { word: '天気', reading: 'てんき (tenki)', meaning: 'Cuaca', note: 'Sering dipakai membuka obrolan basa-basi di Jepang.' },
+                            { word: '今日', reading: 'きょう (kyō)', meaning: 'Hari ini', note: 'Kanji gabungan 今 (sekarang) + 日 (hari).' }
+                        ]
+                    },
+                    {
+                        speaker: 'Host (Kenji)',
+                        plainJp: '私は毎朝七時に起きて、熱いコーヒーを飲みます。',
+                        rubyHtml: '<ruby>私<rt>わたし</rt></ruby>は<ruby>毎朝<rt>まいあさ</rt></ruby><ruby>七時<rt>しちじ</rt></ruby>に<ruby>起<rt>お</rt></ruby>きて、<ruby>熱<rt>あつ</rt></ruby>いコーヒーを<ruby>飲<rt>の</rt></ruby>みます。',
+                        romaji: 'Watashi wa maiasa shichiji ni okite, atsui kōhī o nomimasu.',
+                        translation: 'Saya setiap pagi bangun jam 7, lalu minum kopi panas.',
+                        register: 'Sopan (Teineigo)',
+                        nuance: 'Bentuk "-te" pada kata kerja "okite" (起きて) digunakan untuk menyambungkan dua aktivitas yang berurutan secara kronologis ("bangun, lalu minum").',
+                        grammar: [
+                            { tag: 'に (ni)', exp: 'Penanda waktu spesifik (jam 7 = 七時に). Tidak dipakai untuk "setiap pagi" (毎朝).' },
+                            { tag: 'を (o)', exp: 'Penanda objek langsung dari kata kerja minum (コーヒーを飲みます).' }
+                        ],
+                        vocab: [
+                            { word: '毎朝', reading: 'まいあさ (maiasa)', meaning: 'Setiap pagi', note: 'Kata waktu relatif seperti 毎朝 tidak perlu partikel に.' },
+                            { word: '起きる', reading: 'おきる (okiru)', meaning: 'Bangun tidur', note: 'Bentuk sopan: 起きます (okimasu).' }
+                        ]
+                    },
+                    {
+                        speaker: 'Host (Kenji)',
+                        plainJp: '駅の近くのカフェで、よく日本語の本を読みます。',
+                        rubyHtml: '<ruby>駅<rt>えき</rt></ruby>の<ruby>近<rt>ちか</rt></ruby>くのカフェで、よく<ruby>日本語<rt>にほんご</rt></ruby>の<ruby>本<rt>ほん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>みます。',
+                        romaji: 'Eki no chikaku no kafe de, yoku Nihongo no hon o yomimasu.',
+                        translation: 'Di kafe dekat stasiun, saya sering membaca buku bahasa Jepang.',
+                        register: 'Sopan (Teineigo)',
+                        nuance: 'Perhatikan perbedaan partikel で (de) dan に (ni): karena ada aksi aktif ("membaca") di kafe, digunakan で (de) sebagai penanda lokasi kegiatan.',
+                        grammar: [
+                            { tag: 'の (no)', exp: 'Penghubung kata benda kepemilikan/lokasi (駅の近く = dekatnya stasiun).' },
+                            { tag: 'で (de)', exp: 'Penanda tempat berlangsungnya suatu aktivitas/aksi.' }
+                        ],
+                        vocab: [
+                            { word: '駅', reading: 'えき (eki)', meaning: 'Stasiun kereta', note: 'Pusat transportasi utama di kota-kota Jepang.' },
+                            { word: '近く', reading: 'ちかく (chikaku)', meaning: 'Dekat / area sekitar', note: 'Berfungsi sebagai kata benda saat diikuti の.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Host (Kenji)',
+                        plainJp: 'みなさんは朝ごはんを食べましたか。',
+                        rubyHtml: 'みなさんは<ruby>朝<rt>あさ</rt></ruby>ごはんを<ruby>食<rt>た</rt></ruby>べましたか。',
+                        romaji: 'Minasan wa asagohan o tabemashita ka.',
+                        translation: 'Apakah kalian semua sudah makan sarapan?',
+                        register: 'Sopan (Teineigo)',
+                        nuance: 'Akhiran "-mashita ka" mengubah kata kerja menjadi bentuk lampau tanya. Dalam podcast, host sering bertanya langsung ke pendengar untuk membangun kedekatan.',
+                        grammar: [
+                            { tag: '〜ましたか', exp: 'Bentuk tanya lampau sopan ("Apakah sudah ~?").' }
+                        ],
+                        vocab: [
+                            { word: '朝ごはん', reading: 'あさごはん (asagohan)', meaning: 'Sarapan pagi', note: 'Siang: 昼ごはん (hirugohan), Malam: 晩ごはん (bangohan).' }
+                        ]
+                    }
+                ],
+                quizzes: [
+                    {
+                        lineIndex: 1,
+                        question: 'Apa yang dilakukan pembicara setiap jam 7 pagi?',
+                        options: [
+                            'Berangkat ke stasiun kereta',
+                            'Bangun tidur lalu minum kopi panas',
+                            'Membaca buku di rumah',
+                            'Sarapan roti dan teh'
+                        ],
+                        correct: 1
+                    },
+                    {
+                        lineIndex: 2,
+                        question: 'Di mana pembicara sering membaca buku bahasa Jepang?',
+                        options: [
+                            'Di dalam kereta api',
+                            'Di perpustakaan kota',
+                            'Di kafe dekat stasiun',
+                            'Di kantor sebelum kerja'
+                        ],
+                        correct: 2
+                    }
+                ]
+            },
+            {
+                id: 'ep2',
+                type: 'ADEGAN FILM',
+                level: 'N5',
+                levelLabel: 'Pemula (N5)',
+                title: 'Adegan Film: Memesan Makanan di Kedai Ramen',
+                context: 'Interaksi Pelayan & Pelanggan',
+                desc: 'Dialog klasik yang pasti ditemui saat menonton film Jepang berlatar kedai makan malam.',
+                lines: [
+                    {
+                        speaker: 'Pelayan Kedai',
+                        plainJp: 'いらっしゃいませ！何名様ですか。',
+                        rubyHtml: 'いらっしゃいませ！<ruby>何名様<rt>なんめいさま</rt></ruby>ですか。',
+                        romaji: 'Irasshaimase! Nanmeisama desu ka.',
+                        translation: 'Selamat datang! Untuk berapa orang?',
+                        register: 'Sangat Sopan (Keigo Layanan)',
+                        nuance: '"Irasshaimase" tidak perlu dijawab oleh pelanggan! Anda cukup mengangguk kecil atau mengacungkan jari sesuai jumlah orang.',
+                        grammar: [
+                            { tag: '〜名様 (meisama)', exp: 'Satuan hitung jumlah orang yang sangat sopan di restoran/hotel.' }
+                        ],
+                        vocab: [
+                            { word: 'いらっしゃいませ', reading: 'irasshaimase', meaning: 'Selamat datang (di toko/restoran)', note: 'Sapaan wajib staf layanan di Jepang.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Pelanggan (Rina)',
+                        plainJp: '一人です。すみません、おすすめのラーメンは何ですか。',
+                        rubyHtml: '<ruby>一人<rt>ひとり</rt></ruby>です。すみません、おすすめのラーメンは<ruby>何<rt>なん</rt></ruby>ですか。',
+                        romaji: 'Hitori desu. Sumimasen, osusume no rāmen wa nan desu ka.',
+                        translation: 'Sendirian (satu orang). Permisi, ramen rekomendasinya apa ya?',
+                        register: 'Sopan (Teineigo)',
+                        nuance: 'Kata "osumume" (おすすめ) sangat sakti digunakan di restoran Jepang untuk menanyakan menu andalan.',
+                        grammar: [
+                            { tag: '一人 (hitori)', exp: 'Pengecualian bacaan angka: 1 orang dibaca "hitori", 2 orang "futari".' }
+                        ],
+                        vocab: [
+                            { word: 'おすすめ', reading: 'osusume', meaning: 'Rekomendasi / menu andalan', note: 'Sangat berguna saat wisata atau menonton acara kuliner.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Pelayan Kedai',
+                        plainJp: '豚骨ラーメンが一番人気ですよ。',
+                        rubyHtml: '<ruby>豚骨<rt>とんこつ</rt></ruby>ラーメンが<ruby>一番<rt>いちばん</rt></ruby><ruby>人気<rt>にんき</rt></ruby>ですよ。',
+                        romaji: 'Tonkotsu rāmen ga ichiban ninki desu yo.',
+                        translation: 'Ramen Tonkotsu (kaldu tulang babi) yang paling populer lho.',
+                        register: 'Sopan (Teineigo)',
+                        nuance: 'Partikel akhir "yo" (よ) memberi informasi baru yang belum diketahui lawan bicara (berbeda dengan "ne" yang meminta persetujuan).',
+                        grammar: [
+                            { tag: '一番 (ichiban)', exp: 'Berarti "nomor satu" atau "paling ~".' },
+                            { tag: '〜よ (yo)', exp: 'Penegas informasi baru untuk lawan bicara.' }
+                        ],
+                        vocab: [
+                            { word: '人気', reading: 'にんき (ninki)', meaning: 'Populer / digemari', note: 'Hati-hati: 人気 (ninki) = populer, 天気 (tenki) = cuaca.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Pelanggan (Rina)',
+                        plainJp: 'じゃあ、それと餃子を一つお願いします。',
+                        rubyHtml: 'じゃあ、<ruby>それ</ruby>と<ruby>餃子<rt>ぎょうざ</rt></ruby>を<ruby>一<rt>ひと</rt></ruby>つお<ruby>願<rt>ねが</rt></ruby>いします。',
+                        romaji: 'Jaa, sore to gyōza o hitotsu onegaishimasu.',
+                        translation: 'Kalau begitu, saya pesan itu dan satu porsi gyoza.',
+                        register: 'Sopan Natural',
+                        nuance: '"Onegaishimasu" (お願いします) jauh lebih natural daripada "kudasai" saat memesan makanan di restoran.',
+                        grammar: [
+                            { tag: '〜と〜 (to)', exp: 'Kata hubung "dan" untuk menggabungkan dua kata benda.' },
+                            { tag: '一つ (hitotsu)', exp: 'Satuan hitung umum untuk 1 buah/porsi benda.' }
+                        ],
+                        vocab: [
+                            { word: 'お願いします', reading: 'おねがいします (onegaishimasu)', meaning: 'Tolong / saya pesan ini', note: 'Ungkapan serbaguna dalam segala situasi di Jepang.' }
+                        ]
+                    }
+                ],
+                quizzes: [
+                    {
+                        lineIndex: 1,
+                        question: 'Berapa orang yang datang bersama Rina ke kedai ramen?',
+                        options: [
+                            'Sendirian (1 orang)',
+                            'Berdua dengan temannya',
+                            'Bertiga bersama keluarga',
+                            'Berempat'
+                        ],
+                        correct: 0
+                    },
+                    {
+                        lineIndex: 3,
+                        question: 'Selain ramen rekomendasi, apa lagi yang dipesan Rina?',
+                        options: [
+                            'Nasi goreng (Chahan)',
+                            'Teh hijau dingin',
+                            'Satu porsi Gyoza',
+                            'Tidak memesan apa-apa lagi'
+                        ],
+                        correct: 2
+                    }
+                ]
+            },
+            {
+                id: 'ep3',
+                type: 'PODCAST',
+                level: 'N4-N3',
+                levelLabel: 'Menengah (N4-N3)',
+                title: 'Podcast Budaya: Kenapa Orang Jepang Suka "Aizuchi"?',
+                context: 'Diskusi Dua Pembicara (Natural Pace)',
+                desc: 'Membahas kebiasaan orang Jepang mengangguk dan menyahut "un, un, naruhodo" saat mendengarkan teman bicara.',
+                lines: [
+                    {
+                        speaker: 'Aoi',
+                        plainJp: '日本人と話していると、みんなよく「うん、うん」って頷くよね。',
+                        rubyHtml: '<ruby>日本人<rt>にほんじん</rt></ruby>と<ruby>話<rt>はな</rt></ruby>していると、みんなよく「うん、うん」って<ruby>頷<rt>うなず</rt></ruby>くよね。',
+                        romaji: 'Nihonjin to hanashite iru to, minna yoku "un, un" tte unazuku yo ne.',
+                        translation: 'Kalau sedang mengobrol dengan orang Jepang, semuanya sering mengangguk sambil bilang "un, un" ya kan.',
+                        register: 'Kasual Akrab (Futsuukei)',
+                        nuance: 'Dalam percakapan lisan, partikel kutipan "to" (と) sering berubah menjadi "tte" (って). Ini sangat sering terdengar di podcast dan film!',
+                        grammar: [
+                            { tag: '〜ていると (te iru to)', exp: 'Menyatakan kondisi ketika sedang melakukan sesuatu, lalu terjadi hal yang umum.' },
+                            { tag: '〜って (tte)', exp: 'Bentuk lisan kasual dari partikel kutipan と (to).' }
+                        ],
+                        vocab: [
+                            { word: '頷く', reading: 'うなずく (unazuku)', meaning: 'Menganggukkan kepala', note: 'Gerakan tubuh khas saat menyimak lawan bicara.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Takumi',
+                        plainJp: 'そうそう！それは「相槌」といって、ちゃんと話を聞いているサインなんだ。',
+                        rubyHtml: 'そうそう！それは「<ruby>相槌<rt>あいづち</rt></ruby>」といって、ちゃんと<ruby>話<rt>はなし</rt></ruby>を<ruby>聞<rt>き</rt></ruby>いているサインなんだ。',
+                        romaji: 'Sō sō! Sore wa "aizuchi" to itte, chanto hanashi o kiite iru sain nanda.',
+                        translation: 'Betul banget! Itu disebut "Aizuchi", yang merupakan tanda bahwa kita mendengarkan cerita dengan sungguh-sungguh.',
+                        register: 'Kasual Akrab (Futsuukei)',
+                        nuance: 'Akhiran "nanda" (なんだ) adalah bentuk kasual dari "no desu" (のです), digunakan untuk memberikan penjelasan dengan nada akrab.',
+                        grammar: [
+                            { tag: '〜といって (to itte)', exp: 'Berarti "disebut sebagai ~" atau "yang dinamakan ~".' },
+                            { tag: '〜なんだ (nanda)', exp: 'Bentuk kasual dari 〜のです (memberi alasan/penjelasan).' }
+                        ],
+                        vocab: [
+                            { word: '相槌', reading: 'あいづち (aizuchi)', meaning: 'Sahutan penyimak (seperti "heeh", "sou desu ka")', note: 'Sangat penting agar Anda tidak dianggap dingin saat bicara bahasa Jepang.' },
+                            { word: 'ちゃんと', reading: 'chanto', meaning: 'Dengan benar / sungguh-sungguh', note: 'Kata keterangan yang super sering dipakai sehari-hari.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Aoi',
+                        plainJp: 'なるほど。相槌がないと、相手は不安になっちゃうかもしれないね。',
+                        rubyHtml: 'なるほど。<ruby>相槌<rt>あいづち</rt></ruby>がないと、<ruby>相手<rt>あいて</rt></ruby>は<ruby>不安<rt>ふあん</rt></ruby>になっちゃうかもしれないね。',
+                        romaji: 'Naruhodo. Aizuchi ga nai to, aite wa fuan ni nacchau kamoshirenai ne.',
+                        translation: 'Oh begitu. Kalau tidak ada aizuchi, lawan bicara bisa-bisa jadi merasa cemas/tidak nyaman ya.',
+                        register: 'Kasual Akrab (Futsuukei)',
+                        nuance: '"Nacchau" (なっちゃう) adalah kontraksi lisan dari "natte shimau" (なってしまう), menunjukkan hal yang tidak diinginkan terjadi tanpa sengaja.',
+                        grammar: [
+                            { tag: '〜ちゃう (chau)', exp: 'Singkatan percakapan dari 〜てしまう (terlanjur / tidak sengaja).' },
+                            { tag: '〜かもしれない', exp: 'Berarti "mungkin saja ~".' }
+                        ],
+                        vocab: [
+                            { word: 'なるほど', reading: 'naruhodo', meaning: 'Oh begitu / masuk akal', note: 'Gunakan ke teman/sebaya; hindari ke atasan langsung.' },
+                            { word: '相手', reading: 'あいて (aite)', meaning: 'Lawan bicara / pasangan / pihak lawan', note: 'Konteks menentukan apakah artinya teman bicara atau musuh di film.' }
+                        ]
+                    }
+                ],
+                quizzes: [
+                    {
+                        lineIndex: 1,
+                        question: 'Menurut Takumi, apa fungsi utama dari "Aizuchi" (相槌)?',
+                        options: [
+                            'Untuk memotong pembicaraan orang lain',
+                            'Sebagai tanda bahwa kita menyimak cerita dengan baik',
+                            'Untuk mengakhiri telepon dengan cepat',
+                            'Sebagai bentuk penolakan halus'
+                        ],
+                        correct: 1
+                    },
+                    {
+                        lineIndex: 2,
+                        question: 'Apa yang mungkin dirasakan lawan bicara jika tidak ada "Aizuchi"?',
+                        options: [
+                            'Merasa sangat senang',
+                            'Merasa cemas / tidak nyaman (fuan)',
+                            'Langsung marah besar',
+                            'Tertawa terbahak-bahak'
+                        ],
+                        correct: 1
+                    }
+                ]
+            },
+            {
+                id: 'ep4',
+                type: 'ADEGAN FILM',
+                level: 'N4-N3',
+                levelLabel: 'Menengah (N4-N3)',
+                title: 'Adegan Anime: Janji Ketemuan di Stasiun Shibuya',
+                context: 'Percakapan Telepon Terburu-buru',
+                desc: 'Dua sahabat janjian menonton bioskop, tetapi salah satunya terjebak kereta penuh dan terlambat.',
+                lines: [
+                    {
+                        speaker: 'Haruka (Telepon)',
+                        plainJp: 'もしもし、ごめん！電車が遅れてて、あと十分ぐらいかかりそう。',
+                        rubyHtml: 'もしもし、ごめん！<ruby>電車<rt>でんしゃ</rt></ruby>が<ruby>遅<rt>おく</rt></ruby>れてて、あと<ruby>十分<rt>じゅっぷん</rt></ruby>ぐらいかかりそう。',
+                        romaji: 'Moshi moshi, gomen! Densha ga okuretete, ato juppun gurai kakarisō.',
+                        translation: 'Halo, maaf! Keretanya telat, sepertinya butuh sekitar 10 menit lagi.',
+                        register: 'Kasual Akrab (Futsuukei)',
+                        nuance: 'Perhatikan "okuretete" (遅れてて): huruf "i" pada "okurete ite" dihilangkan! Ini ciri khas kecepatan bicara native di film dan anime.',
+                        grammar: [
+                            { tag: '〜てて (tete)', exp: 'Singkatan lisan dari 〜ていて (sedang dalam kondisi ~).' },
+                            { tag: '〜そう (sō)', exp: 'Akar kata kerja + そう berarti "kelihatannya / sepertinya akan ~".' }
+                        ],
+                        vocab: [
+                            { word: '遅れる', reading: 'おくれる (okureru)', meaning: 'Terlambat / tertunda', note: 'Dipakai untuk kereta maupun orang.' },
+                            { word: 'かかる', reading: 'kakaru', meaning: 'Memakan waktu / biaya', note: '十分かかる = memakan waktu 10 menit.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Yuto',
+                        plainJp: '全然大丈夫だよ！俺も今着いたばかりだから、焦らなくていいよ。',
+                        rubyHtml: '<ruby>全然<rt>ぜんぜん</rt></ruby><ruby>大丈夫<rt>だいじょうぶ</rt></ruby>だよ！<ruby>俺<rt>おれ</rt></ruby>も<ruby>今<rt>いま</rt></ruby><ruby>着<rt>つ</rt></ruby>いたばかりだから、<ruby>焦<rt>あせ</rt></ruby>らなくていいよ。',
+                        romaji: 'Zenzen daijōbu da yo! Ore mo ima tsuita bakari dakara, aseranakute ii yo.',
+                        translation: 'Nggak masalah sama sekali kok! Aku juga baru saja sampai, jadi nggak usah terburu-buru ya.',
+                        register: 'Kasual Laki-laki (Ore)',
+                        nuance: 'Kata "zenzen" (全然) dulu hanya untuk kalimat negatif, tapi di bahasa film/modern sangat umum dipakai dengan kata positif seperti "zenzen daijoubu" (sangat aman/oke).',
+                        grammar: [
+                            { tag: '〜たばかり (ta bakari)', exp: 'Menyatakan sesuatu yang baru saja terjadi beberapa saat lalu.' },
+                            { tag: '〜なくていい', exp: 'Berarti "tidak perlu melakukan ~".' }
+                        ],
+                        vocab: [
+                            { word: '焦る', reading: 'あせる (aseru)', meaning: 'Terburu-buru / panik', note: 'Sering dipakai dalam bentuk larangan: 焦らないで (jangan panik).' },
+                            { word: '着く', reading: 'つく (tsuku)', meaning: 'Tiba / sampai', note: 'Bentuk lampau: 着いた (tsuita).' }
+                        ]
+                    },
+                    {
+                        speaker: 'Haruka (Telepon)',
+                        plainJp: '本当に助かる！着いたらすぐ連絡するね。',
+                        rubyHtml: '<ruby>本当<rt>ほんとう</rt></ruby>に<ruby>助<rt>たす</rt></ruby>かる！<ruby>着<rt>つ</rt></ruby>いたらすぐ<ruby>連絡<rt>れんらく</rt></ruby>するね。',
+                        romaji: 'Hontō ni tasukaru! Tsuitara sugu renraku suru ne.',
+                        translation: 'Beneran tertolong banget! Begitu sampai aku langsung kabari ya.',
+                        register: 'Kasual Akrab',
+                        nuance: '"Tasukaru!" secara harfiah berarti "tertolong", tetapi dalam percakapan sehari-hari maknanya mirip "Makasih banget, itu sangat membantu!".',
+                        grammar: [
+                            { tag: '〜たら (tara)', exp: 'Bentuk pengandaian "kalau / setelah ~" (着いたら = kalau sudah sampai).' }
+                        ],
+                        vocab: [
+                            { word: '助かる', reading: 'たすかる (tasukaru)', meaning: 'Tertolong / sangat terbantu', note: 'Ekspresi terima kasih yang sangat natural.' },
+                            { word: '連絡する', reading: 'れんらくする (renraku suru)', meaning: 'Menghubungi / memberi kabar', note: 'Kata wajib di pesan singkat maupun telepon.' }
+                        ]
+                    }
+                ],
+                quizzes: [
+                    {
+                        lineIndex: 0,
+                        question: 'Mengapa Haruka menelepon Yuto?',
+                        options: [
+                            'Ia salah naik kereta dan tersesat',
+                            'Keretanya terlambat dan ia butuh sekitar 10 menit lagi',
+                            'Ia ingin membatalkan janji nonton',
+                            'Ia sudah menunggu di depan bioskop'
+                        ],
+                        correct: 1
+                    },
+                    {
+                        lineIndex: 1,
+                        question: 'Bagaimana reaksi Yuto mendengar Haruka terlambat?',
+                        options: [
+                            'Ia marah karena sudah menunggu lama',
+                            'Ia meminta Haruka naik taksi',
+                            'Ia bilang tidak masalah karena ia juga baru saja sampai',
+                            'Ia pulang duluan'
+                        ],
+                        correct: 2
+                    }
+                ]
+            },
+            {
+                id: 'ep5',
+                type: 'ADEGAN FILM',
+                level: 'Natural',
+                levelLabel: 'Film Kasual / Anime',
+                title: 'Adegan Film Drama: Curhat Larut Malam di Atap',
+                context: 'Emosi Jujur & Kontraksi Lisan Asli',
+                desc: 'Adegan emosional khas film Jepang tentang keraguan mengejar impian dan dukungan sahabat.',
+                lines: [
+                    {
+                        speaker: 'Sora',
+                        plainJp: '最近さ、自分が何をやりたいのか、よく分からなくなっちゃって。',
+                        rubyHtml: '<ruby>最近<rt>さいきん</rt></ruby>さ、<ruby>自分<rt>じぶん</rt></ruby>が<ruby>何<rt>なに</rt></ruby>をやりたいのか、よく<ruby>分<rt>わ</rt></ruby>からなくなっちゃって。',
+                        romaji: 'Saikin sa, jibun ga nani o yaritai no ka, yoku wakaranaku nacchatte.',
+                        translation: 'Akhir-akhir ini tuh, aku jadi nggak begitu ngerti lagi apa yang sebenarnya pengen aku lakuin.',
+                        register: 'Sangat Natural / Kasual',
+                        nuance: 'Partikel jeda "sa" (さ) setelah "Saikin" berfungsi seperti kata "tuh / lho" dalam bahasa Indonesia untuk menarik perhatian teman saat mulai curhat.',
+                        grammar: [
+                            { tag: '〜さ (sa)', exp: 'Partikel pengisi jeda (filler) kasual untuk menekankan topik pembicaraan.' },
+                            { tag: '〜なくなっちゃって', exp: 'Gabungan なくなる (menjadi tidak) + ちゃう (terlanjur) + て (menggantung kalimat agar terkesan lembut).' }
+                        ],
+                        vocab: [
+                            { word: '最近', reading: 'さいきん (saikin)', meaning: 'Akhir-akhir ini / belakangan ini', note: 'Sering mengawali cerita kabar terbaru.' },
+                            { word: '自分', reading: 'じぶん (jibun)', meaning: 'Diri sendiri', note: 'Di beberapa daerah juga dipakai untuk menyebut "saya".' }
+                        ]
+                    },
+                    {
+                        speaker: 'Ren',
+                        plainJp: '無理に答えを出さなくてもいいんじゃない？たまには休んだっていいんだよ。',
+                        rubyHtml: '<ruby>無理<rt>むり</rt></ruby>に<ruby>答<rt>こた</rt></ruby>えを<ruby>出<rt>だ</rt></ruby>さなくてもいいんじゃない？たまには<ruby>休<rt>やす</rt></ruby>んだっていいんだよ。',
+                        romaji: 'Muri ni kotae o dasanakute mo iin janai? Tama ni wa yasundatte iinda yo.',
+                        translation: 'Nggak perlu dipaksain cari jawabannya sekarang juga, kan? Sesekali istirahat pun nggak apa-apa lho.',
+                        register: 'Sangat Natural / Kasual',
+                        nuance: '"~in janai?" (いいんじゃない？) dengan intonasi naik di akhir bukanlah kalimat negatif, melainkan saran halus ("bukankah lebih baik kalau ~?").',
+                        grammar: [
+                            { tag: '〜んじゃない？', exp: 'Saran lembut bernada akrab ("bukankah ~?").' },
+                            { tag: '〜だっていい', exp: 'Bentuk lisan dari 〜てもいい ("meskipun ~ pun boleh").' }
+                        ],
+                        vocab: [
+                            { word: '無理に', reading: 'むりに (muri ni)', meaning: 'Secara paksa / berlebihan', note: 'Kata kunci dalam budaya kerja & kehidupan Jepang.' },
+                            { word: 'たまには', reading: 'tama ni wa', meaning: 'Sesekali', note: 'Digunakan saat menyarankan perubahan rutinitas.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Sora',
+                        plainJp: 'そう言ってくれると、ちょっと気が楽になるよ。ありがとう。',
+                        rubyHtml: 'そう<ruby>言<rt>い</rt></ruby>ってくれると、ちょっと<ruby>気<rt>き</rt></ruby>が<ruby>楽<rt>らく</rt></ruby>になるよ。ありがとう。',
+                        romaji: 'Sō itte kureru to, chotto ki ga raku ni naru yo. Arigatō.',
+                        translation: 'Kalau kamu ngomong gitu, perasaanku jadi agak lega. Makasih ya.',
+                        register: 'Kasual Tulus',
+                        nuance: 'Kata kerja bantu "~te kureru" (〜てくれる) menunjukkan rasa syukur karena lawan bicara melakukan kebaikan untuk diri kita.',
+                        grammar: [
+                            { tag: '〜てくれる', exp: 'Menunjukkan lawan bicara melakukan sesuatu yang menguntungkan pembicara.' }
+                        ],
+                        vocab: [
+                            { word: '気が楽になる', reading: 'きがらくになる (ki ga raku ni naru)', meaning: 'Perasaan menjadi lega / beban pikiran berkurang', note: 'Idiom dengan kata 気 (ki = perasaan/energi) yang sangat sering muncul di drama.' }
+                        ]
+                    }
+                ],
+                quizzes: [
+                    {
+                        lineIndex: 0,
+                        question: 'Apa yang sedang dikeluhkan oleh Sora?',
+                        options: [
+                            'Ia kehilangan dompetnya di kereta',
+                            'Ia menjadi tidak tahu apa yang sebenarnya ingin ia lakukan',
+                            'Ia bertengkar dengan orang tuanya',
+                            'Ia gagal ujian masuk universitas'
+                        ],
+                        correct: 1
+                    },
+                    {
+                        lineIndex: 1,
+                        question: 'Saran apa yang diberikan Ren kepada Sora?',
+                        options: [
+                            'Segera mencari pekerjaan baru besok',
+                            'Tidak perlu memaksakan jawaban sekarang dan sesekali beristirahat',
+                            'Pergi liburan ke luar negeri sendirian',
+                            'Menyerah saja dari mimpinya'
+                        ],
+                        correct: 1
+                    }
+                ]
+            },
+            {
+                id: 'ep6',
+                type: 'PODCAST',
+                level: 'Natural',
+                levelLabel: 'Film Kasual / Anime',
+                title: 'Podcast Santai: Rekomendasi Makanan Konbini Jepang',
+                context: 'Obrolan Cepat & Ekspresif',
+                desc: 'Dua podcaster membahas camilan minimarket (Konbini) Jepang dengan reaksi khas "Maji de?!" dan "Yabai!".',
+                lines: [
+                    {
+                        speaker: 'Mika',
+                        plainJp: 'ねえねえ、最近セブンで買った抹茶スイーツがマジで美味しかったの！',
+                        rubyHtml: 'ねえねえ、<ruby>最近<rt>さいきん</rt></ruby>セブンで<ruby>買<rt>か</rt></ruby>った<ruby>抹茶<rt>まっちゃ</rt></ruby>スイーツがマジで<ruby>美味<rt>おい</rt></ruby>しかったの！',
+                        romaji: 'Nee nee, saikin Sebun de katta matcha suītsu ga maji de oishikatta no!',
+                        translation: 'Eh eh, dessert matcha yang baru-baru ini aku beli di Seven (7-Eleven) beneran enak banget!',
+                        register: 'Bahasa Gaul / Slang Sehari-hari',
+                        nuance: '"Maji de" (マジで) adalah bahasa gaul dari "hontou ni" (benar-benar/serius). Sangat umum diucapkan anak muda di podcast dan anime.',
+                        grammar: [
+                            { tag: '〜の！(no!)', exp: 'Akhiran kalimat lembut bernada antusias saat bercerita (sering dipakai perempuan/percakapan akrab).' }
+                        ],
+                        vocab: [
+                            { word: 'マジで', reading: 'maji de', meaning: 'Beneran / seriusan', note: 'Hindari dalam situasi formal/kantor; pakai 本当に (hontou ni).' },
+                            { word: '抹茶', reading: 'まっちゃ (matcha)', meaning: 'Teh hijau bubuk khas Jepang', note: 'Kata benda populer di kuliner.' }
+                        ]
+                    },
+                    {
+                        speaker: 'Daiki',
+                        plainJp: 'えっ、そんなに？俺も帰り道に寄ってみようかな。',
+                        rubyHtml: 'えっ、そんなに？<ruby>俺<rt>おれ</rt></ruby>も<ruby>帰<rt>かえ</rt></ruby>り<ruby>道<rt>みち</rt></ruby>に<ruby>寄<rt>よ</rt></ruby>ってみようかな。',
+                        romaji: 'Eh, sonna ni? Ore mo kaerimichi ni yotte miyō kana.',
+                        translation: 'Hah, seenak itu? Aku juga mampir ah pas jalan pulang nanti.',
+                        register: 'Kasual Laki-laki',
+                        nuance: '"~te miyou kana" menggabungkan bentuk ajakan/niat ("~you") + "kana" (gumaman berpikir sendiri), artinya "coba ah kayaknya".',
+                        grammar: [
+                            { tag: '〜てみる (te miru)', exp: 'Mencoba melakukan sesuatu untuk melihat hasilnya.' },
+                            { tag: '〜かな (kana)', exp: 'Menunjukkan pembicara sedang berpikir atau mempertimbangkan sesuatu.' }
+                        ],
+                        vocab: [
+                            { word: '帰り道', reading: 'かえりみち (kaerimichi)', meaning: 'Jalan pulang', note: 'Lawan katanya: 行き道 (ikimichi = jalan berangkat).' },
+                            { word: '寄る', reading: 'よる (yoru)', meaning: 'Mampir / singgah sebentar', note: 'コンビニに寄る = mampir ke minimarket.' }
+                        ]
+                    }
+                ],
+                quizzes: [
+                    {
+                        lineIndex: 0,
+                        question: 'Apa yang dibeli Mika di minimarket 7-Eleven?',
+                        options: [
+                            'Onigiri salmon',
+                            'Dessert rasa matcha',
+                            'Ayam goreng pedas',
+                            'Kopi kaleng'
+                        ],
+                        correct: 1
+                    },
+                    {
+                        lineIndex: 1,
+                        question: 'Kapan Daiki berencana mampir ke minimarket tersebut?',
+                        options: [
+                            'Besok pagi sebelum kerja',
+                            'Saat jalan pulang nanti',
+                            'Minggu depan',
+                            'Ia tidak tertarik membelinya'
+                        ],
+                        correct: 1
+                    }
+                ]
+            }
+        ];
+
+        // ---------------------------------------------------------------------
+        // 3. APPLICATION STATE & STORAGE
+        // ---------------------------------------------------------------------
+        const DEFAULT_SAVED_VOCAB = [
+            { word: 'お疲れ様', reading: 'おつかれさま (otsukaresama)', meaning: 'Terima kasih atas kerja kerasnya', note: 'Sapaan wajib saat selesai kerja atau berpisah dengan rekan.' },
+            { word: 'なるほど', reading: 'naruhodo', meaning: 'Oh begitu / masuk akal', note: 'Digunakan saat menyimak penjelasan teman.' },
+            { word: 'おすすめ', reading: 'osusume', meaning: 'Rekomendasi / menu andalan', note: 'Sangat berguna saat memesan makanan di kedai Jepang.' }
+        ];
+
+        let state = {
+            activeTab: 'roadmap',
+            completedStages: JSON.parse(localStorage.getItem('nf_completed_stages') || '["stage1"]'),
+            kanaMode: 'hiragana',
+            currentEpisodeId: 'ep1',
+            currentFilter: 'all',
+            selectedLineIndex: 0,
+            playbackSpeed: 1.0,
+            isPlayingAll: false,
+            playingLineIndex: -1,
+            // Practice state
+            shadowLineIndex: 0,
+            quizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false,
+            // Vocab deck state
+            savedVocab: JSON.parse(localStorage.getItem('nf_saved_vocab')) || DEFAULT_SAVED_VOCAB,
+            flashcardIndex: 0,
+            isFlashcardFlipped: false
+        };
+
+        // ---------------------------------------------------------------------
+        // 4. WEB SPEECH API (JAPANESE TTS & SPEECH RECOGNITION)
+        // ---------------------------------------------------------------------
+        let jaVoice = null;
+
+        function loadJapaneseVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            // Prefer native Japanese female/male voice
+            jaVoice = voices.find(v => v.lang === 'ja-JP' && (v.name.includes('Google') || v.name.includes('Kyoko') || v.name.includes('Otoya')))
+                   || voices.find(v => v.lang.includes('ja'));
+        }
+
+        if ('speechSynthesis' in window) {
+            loadJapaneseVoices();
+            window.speechSynthesis.onvoiceschanged = loadJapaneseVoices;
+        }
+
+        function speakJapanese(text, rate = state.playbackSpeed, onEndCallback = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Browser Anda tidak mendukung fitur suara otomatis.', 'error');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ja-JP';
+            if (jaVoice) utterance.voice = jaVoice;
+            utterance.rate = rate;
+            utterance.pitch = 1.0;
+
+            if (onEndCallback) {
+                utterance.onend = onEndCallback;
+                utterance.onerror = onEndCallback;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function testJapaneseVoice() {
+            speakJapanese('こんにちは！一緒に楽しく日本語を勉強しましょう！', 1.0);
+            showToast('Memutar suara contoh bahasa Jepang (ja-JP)...', 'info');
+        }
+
+        function stopAudio() {
+            state.isPlayingAll = false;
+            state.playingLineIndex = -1;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            updatePlayAllButtonUI();
+            renderTranscriptLines();
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. NAVIGATION & TOAST HELPERS
+        // ---------------------------------------------------------------------
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Desktop nav styling
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-indigoAi-800', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+            const activeDesktopBtn = document.getElementById(`nav-${tabId}`);
+            if (activeDesktopBtn) {
+                activeDesktopBtn.classList.add('bg-white', 'text-indigoAi-800', 'shadow-sm');
+                activeDesktopBtn.classList.remove('text-slate-600');
+            }
+
+            // Mobile nav styling
+            document.querySelectorAll('.mnav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigoAi-700', 'text-white');
+                btn.classList.add('bg-stone-100', 'text-slate-600');
+            });
+            const activeMobileBtn = document.getElementById(`mnav-${tabId}`);
+            if (activeMobileBtn) {
+                activeMobileBtn.classList.add('bg-indigoAi-700', 'text-white');
+                activeMobileBtn.classList.remove('bg-stone-100', 'text-slate-600');
+            }
+
+            if (tabId === 'practice') {
+                renderPracticeSection();
+            } else if (tabId === 'vocab') {
+                renderVocabDeck();
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-indigoAi-900 text-white border-indigoAi-700',
+                success: 'bg-matcha-600 text-white border-emerald-700',
+                error: 'bg-sakura-600 text-white border-rose-700'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. TAB 1 RENDERING: ROADMAP & KANA
+        // ---------------------------------------------------------------------
+        function renderRoadmap() {
+            const container = document.getElementById('roadmap-cards');
+            container.innerHTML = ROADMAP_STAGES.map(stage => {
+                const isDone = state.completedStages.includes(stage.id);
+                return `
+                    <div class="bg-white rounded-2xl border ${isDone ? 'border-matcha-600/50 bg-matcha-50/20' : 'border-stone-200'} p-5 shadow-sm flex flex-col justify-between transition hover:shadow-md">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-md ${isDone ? 'bg-matcha-600 text-white' : 'bg-indigoAi-100 text-indigoAi-800'}">
+                                    ${stage.step} • ${stage.duration}
+                                </span>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-slate-600">
+                                    <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleStageComplete('${stage.id}')" class="rounded text-matcha-600 focus:ring-matcha-600">
+                                    <span>Selesai</span>
+                                </label>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-base leading-snug">${stage.title}</h4>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${stage.desc}</p>
+                        </div>
+                        <button onclick="runStageAction('${stage.id}')" class="mt-4 w-full py-2 px-3 rounded-xl bg-stone-100 hover:bg-indigoAi-50 text-indigoAi-800 font-semibold text-xs transition text-center">
+                            ${stage.actionText}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            const pct = Math.round((state.completedStages.length / ROADMAP_STAGES.length) * 100);
+            document.getElementById('roadmap-progress-bar').style.width = `${pct}%`;
+            document.getElementById('roadmap-progress-text').textContent = `${state.completedStages.length}/${ROADMAP_STAGES.length}`;
+        }
+
+        function toggleStageComplete(stageId) {
+            if (state.completedStages.includes(stageId)) {
+                state.completedStages = state.completedStages.filter(id => id !== stageId);
+            } else {
+                state.completedStages.push(stageId);
+                showToast('Selamat! Progres tahap belajar diperbarui.', 'success');
+            }
+            localStorage.setItem('nf_completed_stages', JSON.stringify(state.completedStages));
+            renderRoadmap();
+        }
+
+        function runStageAction(stageId) {
+            const stage = ROADMAP_STAGES.find(s => s.id === stageId);
+            if (stage && stage.action) stage.action();
+        }
+
+        function setKanaMode(mode) {
+            state.kanaMode = mode;
+            const btnH = document.getElementById('btn-hiragana');
+            const btnK = document.getElementById('btn-katakana');
+            if (mode === 'hiragana') {
+                btnH.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold bg-indigoAi-700 text-white shadow-sm transition';
+                btnK.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-indigoAi-800 transition';
+            } else {
+                btnK.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold bg-indigoAi-700 text-white shadow-sm transition';
+                btnH.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-indigoAi-800 transition';
+            }
+            renderKanaGrid();
+        }
+
+        function renderKanaGrid() {
+            const grid = document.getElementById('kana-grid');
+            grid.innerHTML = KANA_DATA.map(item => {
+                const char = state.kanaMode === 'hiragana' ? item.h : item.k;
+                return `
+                    <button onclick="speakJapanese('${char}', 0.9)" class="group bg-stone-50 hover:bg-indigoAi-700 border border-stone-200 hover:border-indigoAi-700 rounded-xl p-2.5 flex flex-col items-center justify-center transition shadow-2xs active:scale-95">
+                        <span class="font-jp text-xl sm:text-2xl font-bold text-indigoAi-900 group-hover:text-white">${char}</span>
+                        <span class="text-[11px] font-semibold text-slate-500 group-hover:text-indigoAi-100 mt-0.5">${item.r}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. TAB 2 RENDERING: STUDIO FILM & PODCAST PLAYER
+        // ---------------------------------------------------------------------
+        function getCurrentEpisode() {
+            return EPISODES.find(ep => ep.id === state.currentEpisodeId) || EPISODES[0];
+        }
+
+        function filterEpisodes(filter) {
+            state.currentFilter = filter;
+            document.querySelectorAll('.ep-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'ep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigoAi-700 text-white';
+                } else {
+                    btn.className = 'ep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-600 hover:bg-stone-200';
+                }
+            });
+            renderEpisodeSelector();
+        }
+
+        function renderEpisodeSelector() {
+            const container = document.getElementById('episode-selector-grid');
+            const filtered = state.currentFilter === 'all'
+                ? EPISODES
+                : EPISODES.filter(ep => ep.level === state.currentFilter);
+
+            container.innerHTML = filtered.map(ep => {
+                const isSelected = ep.id === state.currentEpisodeId;
+                const badgeColor = ep.type === 'PODCAST' ? 'bg-indigoAi-100 text-indigoAi-800' : 'bg-sakura-100 text-sakura-600';
+                return `
+                    <div onclick="selectEpisode('${ep.id}')" class="cursor-pointer rounded-xl p-3.5 border transition ${isSelected ? 'border-indigoAi-600 bg-indigoAi-50/70 ring-2 ring-indigoAi-600/20' : 'border-stone-200 bg-white hover:border-indigoAi-300'}">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded ${badgeColor}">${ep.type}</span>
+                            <span class="text-[11px] font-semibold text-slate-500">${ep.levelLabel}</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-900 line-clamp-1">${ep.title}</h4>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-1">${ep.context}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectEpisode(epId) {
+            stopAudio();
+            state.currentEpisodeId = epId;
+            state.selectedLineIndex = 0;
+            state.shadowLineIndex = 0;
+            state.quizIndex = 0;
+            state.quizAnswered = false;
+
+            const ep = getCurrentEpisode();
+            document.getElementById('active-ep-type').textContent = ep.type;
+            document.getElementById('active-ep-level').textContent = ep.levelLabel;
+            document.getElementById('active-ep-context').textContent = `Konteks: ${ep.context}`;
+            document.getElementById('active-ep-title').textContent = ep.title;
+            document.getElementById('active-ep-desc').textContent = ep.desc;
+
+            renderEpisodeSelector();
+            renderTranscriptLines();
+            renderBreakdownPanel(0);
+        }
+
+        function setPlaybackSpeed(speed) {
+            state.playbackSpeed = speed;
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                if (parseFloat(btn.dataset.speed) === speed) {
+                    btn.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-indigoAi-900 shadow-sm';
+                } else {
+                    btn.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-indigoAi-200 hover:text-white';
+                }
+            });
+            showToast(`Kecepatan audio diatur ke ${speed}x`, 'info');
+        }
+
+        function updateDisplayToggles() {
+            renderTranscriptLines();
+        }
+
+        function renderTranscriptLines() {
+            const ep = getCurrentEpisode();
+            const showFurigana = document.getElementById('toggle-furigana').checked;
+            const showRomaji = document.getElementById('toggle-romaji').checked;
+            const showTranslation = document.getElementById('toggle-translation').checked;
+
+            const container = document.getElementById('transcript-lines-container');
+            container.innerHTML = ep.lines.map((line, idx) => {
+                const isSelected = idx === state.selectedLineIndex;
+                const isCurrentlyPlaying = idx === state.playingLineIndex;
+                return `
+                    <div onclick="selectTranscriptLine(${idx})" class="cursor-pointer rounded-xl p-3.5 transition border ${isCurrentlyPlaying ? 'bg-sakura-50 border-sakura-400 shadow-sm' : isSelected ? 'bg-indigoAi-50/80 border-indigoAi-300' : 'bg-white border-transparent hover:bg-stone-50'}">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-bold ${isCurrentlyPlaying ? 'text-sakura-600' : 'text-indigoAi-700'}">
+                                ${isCurrentlyPlaying ? '🔊 ' : ''}${line.speaker}
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="event.stopPropagation(); playSingleLine(${idx});" class="px-2.5 py-1 rounded-lg bg-indigoAi-100 hover:bg-indigoAi-700 text-indigoAi-800 hover:text-white text-xs font-semibold transition flex items-center gap-1" title="Putar baris ini">
+                                    <span>▶</span> Dengarkan
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="font-jp text-lg sm:text-xl font-medium text-slate-900 leading-loose ${showFurigana ? '' : 'hide-furigana'}">
+                            ${line.rubyHtml}
+                        </p>
+
+                        ${showRomaji ? `<p class="text-xs text-slate-500 italic mt-1">${line.romaji}</p>` : ''}
+                        ${showTranslation ? `<p class="text-sm text-slate-700 mt-1.5 font-medium">${line.translation}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectTranscriptLine(idx) {
+            state.selectedLineIndex = idx;
+            renderTranscriptLines();
+            renderBreakdownPanel(idx);
+        }
+
+        function playSingleLine(idx) {
+            stopAudio();
+            state.selectedLineIndex = idx;
+            state.playingLineIndex = idx;
+            renderTranscriptLines();
+            renderBreakdownPanel(idx);
+
+            const ep = getCurrentEpisode();
+            speakJapanese(ep.lines[idx].plainJp, state.playbackSpeed, () => {
+                state.playingLineIndex = -1;
+                renderTranscriptLines();
+            });
+        }
+
+        function togglePlayAll() {
+            if (state.isPlayingAll) {
+                stopAudio();
+                return;
+            }
+            state.isPlayingAll = true;
+            updatePlayAllButtonUI();
+            playSequenceFrom(state.selectedLineIndex || 0);
+        }
+
+        function playSequenceFrom(index) {
+            const ep = getCurrentEpisode();
+            if (!state.isPlayingAll || index >= ep.lines.length) {
+                stopAudio();
+                return;
+            }
+            state.selectedLineIndex = index;
+            state.playingLineIndex = index;
+            renderTranscriptLines();
+            renderBreakdownPanel(index);
+
+            speakJapanese(ep.lines[index].plainJp, state.playbackSpeed, () => {
+                if (state.isPlayingAll) {
+                    setTimeout(() => playSequenceFrom(index + 1), 350);
+                }
+            });
+        }
+
+        function updatePlayAllButtonUI() {
+            const icon = document.getElementById('play-all-icon');
+            const text = document.getElementById('play-all-text');
+            if (state.isPlayingAll) {
+                icon.textContent = '⏸';
+                text.textContent = 'Sedang Memutar...';
+            } else {
+                icon.textContent = '▶';
+                text.textContent = 'Putar Semua Dialog';
+            }
+        }
+
+        function renderBreakdownPanel(idx) {
+            const ep = getCurrentEpisode();
+            const line = ep.lines[idx];
+            if (!line) return;
+
+            document.getElementById('breakdown-register-badge').textContent = line.register;
+            document.getElementById('bd-japanese').innerHTML = line.rubyHtml;
+            document.getElementById('bd-romaji').textContent = line.romaji;
+            document.getElementById('bd-translation').textContent = `"${line.translation}"`;
+            document.getElementById('bd-nuance').textContent = line.nuance;
+
+            // Grammar list
+            const grammarContainer = document.getElementById('bd-grammar-list');
+            grammarContainer.innerHTML = line.grammar.map(g => `
+                <div class="bg-indigoAi-50/60 border border-indigoAi-100 rounded-xl p-2.5 text-xs">
+                    <span class="font-jp font-bold text-indigoAi-800 bg-white px-2 py-0.5 rounded border border-indigoAi-200 inline-block mb-1">${g.tag}</span>
+                    <p class="text-slate-700 leading-relaxed">${g.exp}</p>
+                </div>
+            `).join('');
+
+            // Key vocab list with Save to Deck button
+            const vocabContainer = document.getElementById('bd-vocab-list');
+            vocabContainer.innerHTML = line.vocab.map(v => {
+                const isSaved = state.savedVocab.some(item => item.word === v.word);
+                return `
+                    <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-jp font-bold text-sm text-slate-900">${v.word}</span>
+                                <span class="text-xs text-slate-500">${v.reading}</span>
+                                <button onclick="speakJapanese('${v.word}', 0.9)" class="text-xs text-indigoAi-600 hover:text-indigoAi-800" title="Dengar kata">🔊</button>
+                            </div>
+                            <p class="text-xs font-semibold text-indigoAi-800 mt-0.5">${v.meaning}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${v.note}</p>
+                        </div>
+                        <button onclick='saveVocabToDeck(${JSON.stringify(v).replace(/'/g, "&#39;")})' class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${isSaved ? 'bg-matcha-50 text-matcha-600 border border-emerald-200' : 'bg-white hover:bg-sakura-50 text-sakura-600 border border-sakura-200'}">
+                            ${isSaved ? '✓ Tersimpan' : '+ Simpan'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function speakSelectedBreakdown() {
+            const ep = getCurrentEpisode();
+            const line = ep.lines[state.selectedLineIndex];
+            if (line) speakJapanese(line.plainJp, state.playbackSpeed);
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. TAB 3 RENDERING: SHADOWING & LISTENING QUIZ
+        // ---------------------------------------------------------------------
+        function populatePracticeEpisodeSelect() {
+            const select = document.getElementById('practice-ep-select');
+            select.innerHTML = EPISODES.map(ep => `
+                <option value="${ep.id}" ${ep.id === state.currentEpisodeId ? 'selected' : ''}>
+                    [${ep.level}] ${ep.title}
+                </option>
+            `).join('');
+        }
+
+        function changeEpisodeFromPractice(epId) {
+            selectEpisode(epId);
+            renderPracticeSection();
+        }
+
+        function renderPracticeSection() {
+            populatePracticeEpisodeSelect();
+            const ep = getCurrentEpisode();
+            document.getElementById('practice-ep-name').textContent = ep.title;
+
+            // Shadowing card
+            const sLine = ep.lines[state.shadowLineIndex] || ep.lines[0];
+            document.getElementById('shadow-line-counter').textContent = `Kalimat ${state.shadowLineIndex + 1} / ${ep.lines.length}`;
+            document.getElementById('shadow-speaker').textContent = sLine.speaker;
+            document.getElementById('shadow-jp').textContent = sLine.plainJp;
+            document.getElementById('shadow-romaji').textContent = sLine.romaji;
+            document.getElementById('shadow-id').textContent = sLine.translation;
+            document.getElementById('shadow-result-box').classList.add('hidden');
+
+            // Listening quiz card
+            renderQuizCard();
+        }
+
+        function playShadowTarget() {
+            const ep = getCurrentEpisode();
+            const sLine = ep.lines[state.shadowLineIndex];
+            if (sLine) speakJapanese(sLine.plainJp, state.playbackSpeed);
+        }
+
+        function nextShadowLine() {
+            const ep = getCurrentEpisode();
+            state.shadowLineIndex = (state.shadowLineIndex + 1) % ep.lines.length;
+            renderPracticeSection();
+        }
+
+        function prevShadowLine() {
+            const ep = getCurrentEpisode();
+            state.shadowLineIndex = (state.shadowLineIndex - 1 + ep.lines.length) % ep.lines.length;
+            renderPracticeSection();
+        }
+
+        function startShadowRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Browser Anda belum mendukung Speech Recognition. Gunakan Chrome/Edge atau latih secara mandiri.', 'error');
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ja-JP';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            const btn = document.getElementById('btn-record-shadow');
+            const btnText = document.getElementById('mic-btn-text');
+            btn.classList.add('animate-pulse', 'bg-indigoAi-800');
+            btnText.textContent = 'Mendengarkan suara Anda... Silakan bicara!';
+
+            recognition.start();
+
+            recognition.onresult = (event) => {
+                const spoken = event.results[0][0].transcript;
+                const ep = getCurrentEpisode();
+                const target = ep.lines[state.shadowLineIndex].plainJp;
+
+                const resultBox = document.getElementById('shadow-result-box');
+                const recText = document.getElementById('shadow-recognized-text');
+                const fbMsg = document.getElementById('shadow-feedback-msg');
+
+                resultBox.classList.remove('hidden');
+                recText.textContent = spoken;
+
+                // Clean punctuation for simple similarity check
+                const cleanTarget = target.replace(/[。、！？「」]/g, '');
+                const cleanSpoken = spoken.replace(/[。、！？「」]/g, '');
+
+                if (cleanSpoken === cleanTarget || cleanTarget.includes(cleanSpoken) && cleanSpoken.length >= cleanTarget.length * 0.6) {
+                    fbMsg.textContent = '🎉 Luar biasa! Pelafalan dan ritme Anda sangat jelas dan akurat!';
+                    fbMsg.className = 'text-xs font-bold mt-1.5 text-matcha-600';
+                } else {
+                    fbMsg.textContent = '👍 Bagus! Coba dengarkan sekali lagi contoh audionya dan perhatikan artikulasi akhir kalimat.';
+                    fbMsg.className = 'text-xs font-bold mt-1.5 text-amber-700';
+                }
+            };
+
+            recognition.onerror = (e) => {
+                showToast('Tidak dapat menangkap suara. Pastikan izin mikrofon aktif.', 'error');
+            };
+
+            recognition.onend = () => {
+                btn.classList.remove('animate-pulse', 'bg-indigoAi-800');
+                btnText.textContent = 'Mulai Bicara & Cek Pelafalan';
+            };
+        }
+
+        function renderQuizCard() {
+            const ep = getCurrentEpisode();
+            const q = ep.quizzes[state.quizIndex % ep.quizzes.length];
+            const targetLine = ep.lines[q.lineIndex];
+
+            document.getElementById('quiz-revealed-text').classList.add('hidden');
+            document.getElementById('quiz-jp-reveal').textContent = targetLine.plainJp;
+            document.getElementById('quiz-romaji-reveal').textContent = targetLine.romaji;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            state.quizAnswered = false;
+
+            const container = document.getElementById('quiz-options-container');
+            container.innerHTML = `
+                <p class="text-xs font-bold text-slate-800 mb-2">${q.question}</p>
+                ${q.options.map((opt, i) => `
+                    <button onclick="answerQuiz(${i}, ${q.correct})" class="quiz-opt-btn w-full text-left p-3 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 text-xs font-medium text-slate-800 transition">
+                        ${String.fromCharCode(65 + i)}. ${opt}
+                    </button>
+                `).join('')}
+            `;
+        }
+
+        function playQuizAudio(rate = 1.0) {
+            const ep = getCurrentEpisode();
+            const q = ep.quizzes[state.quizIndex % ep.quizzes.length];
+            const targetLine = ep.lines[q.lineIndex];
+            speakJapanese(targetLine.plainJp, rate);
+        }
+
+        function revealQuizTranscript() {
+            document.getElementById('quiz-revealed-text').classList.remove('hidden');
+        }
+
+        function answerQuiz(chosen, correct) {
+            if (state.quizAnswered) return;
+            state.quizAnswered = true;
+
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+
+            buttons.forEach((btn, idx) => {
+                if (idx === correct) {
+                    btn.classList.add('bg-matcha-600', 'text-white', 'border-matcha-600');
+                    btn.classList.remove('bg-white', 'text-slate-800');
+                } else if (idx === chosen && chosen !== correct) {
+                    btn.classList.add('bg-sakura-500', 'text-white', 'border-sakura-500');
+                    btn.classList.remove('bg-white', 'text-slate-800');
+                }
+            });
+
+            if (chosen === correct) {
+                state.quizScore += 10;
+                document.getElementById('quiz-score-badge').textContent = `Skor: ${state.quizScore}`;
+                fb.textContent = '✅ Tepat sekali! Telinga Anda berhasil menangkap makna dialog dengan akurat.';
+                fb.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-900';
+            } else {
+                fb.textContent = '❌ Kurang tepat. Klik "Intip Teks Jepang" dan putar ulang audionya untuk melatih telinga.';
+                fb.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-rose-100 text-rose-900';
+            }
+            revealQuizTranscript();
+        }
+
+        function nextQuizQuestion() {
+            state.quizIndex++;
+            renderQuizCard();
+            playQuizAudio();
+        }
+
+        // ---------------------------------------------------------------------
+        // 9. TAB 4 RENDERING: SAVED VOCABULARY & FLASHCARDS
+        // ---------------------------------------------------------------------
+        function updateVocabBadge() {
+            const count = state.savedVocab.length;
+            document.getElementById('vocab-badge').textContent = count;
+            document.getElementById('mvocab-badge').textContent = count;
+        }
+
+        function saveVocabToDeck(vocabObj) {
+            const exists = state.savedVocab.some(v => v.word === vocabObj.word);
+            if (exists) {
+                showToast(`"${vocabObj.word}" sudah ada di Dek Kosakata Anda.`, 'info');
+                return;
+            }
+            state.savedVocab.unshift(vocabObj);
+            localStorage.setItem('nf_saved_vocab', JSON.stringify(state.savedVocab));
+            updateVocabBadge();
+            renderBreakdownPanel(state.selectedLineIndex);
+            showToast(`"${vocabObj.word}" ditambahkan ke Dek Kosakata!`, 'success');
+        }
+
+        function removeVocabFromDeck(word) {
+            state.savedVocab = state.savedVocab.filter(v => v.word !== word);
+            localStorage.setItem('nf_saved_vocab', JSON.stringify(state.savedVocab));
+            if (state.flashcardIndex >= state.savedVocab.length) {
+                state.flashcardIndex = 0;
+            }
+            updateVocabBadge();
+            renderVocabDeck();
+            showToast('Kosakata dihapus dari dek.', 'info');
+        }
+
+        function resetDefaultVocab() {
+            state.savedVocab = [...DEFAULT_SAVED_VOCAB];
+            state.flashcardIndex = 0;
+            localStorage.setItem('nf_saved_vocab', JSON.stringify(state.savedVocab));
+            updateVocabBadge();
+            renderVocabDeck();
+            showToast('Kosakata bawaan berhasil dimuat ulang.', 'success');
+        }
+
+        function renderVocabDeck() {
+            updateVocabBadge();
+            const list = state.savedVocab;
+
+            // Render Flashcard
+            if (list.length === 0) {
+                document.getElementById('flashcard-counter').textContent = 'Dek Kosong';
+                document.getElementById('fc-front-jp').textContent = 'Kosong';
+                document.getElementById('fc-front-reading').textContent = 'Simpan kata dari Studio Film & Podcast';
+                document.getElementById('fc-back-meaning').textContent = 'Belum ada kosakata';
+                document.getElementById('fc-back-note').textContent = 'Buka tab Studio Film & Podcast lalu klik "+ Simpan" pada kosakata.';
+            } else {
+                const card = list[state.flashcardIndex % list.length];
+                document.getElementById('flashcard-counter').textContent = `Kartu ${(state.flashcardIndex % list.length) + 1} dari ${list.length}`;
+                document.getElementById('fc-front-jp').textContent = card.word;
+                document.getElementById('fc-front-reading').textContent = card.reading;
+                document.getElementById('fc-back-meaning').textContent = card.meaning;
+                document.getElementById('fc-back-note').textContent = card.note;
+            }
+
+            // Reset flip state
+            state.isFlashcardFlipped = false;
+            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+
+            // Render Saved List Grid
+            const grid = document.getElementById('saved-vocab-grid');
+            grid.innerHTML = list.map((item, idx) => `
+                <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-jp text-lg font-bold text-indigoAi-900">${item.word}</span>
+                            <div class="flex items-center gap-1">
+                                <button onclick="speakJapanese('${item.word}', 0.9)" class="p-1.5 rounded-lg bg-white border border-stone-200 text-xs hover:bg-indigoAi-50" title="Dengar">🔊</button>
+                                <button onclick="removeVocabFromDeck('${item.word}')" class="p-1.5 rounded-lg bg-white border border-stone-200 text-xs text-rose-600 hover:bg-rose-50" title="Hapus">✕</button>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">${item.reading}</p>
+                        <p class="text-sm font-bold text-slate-800 mt-2">${item.meaning}</p>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-stone-200/70">${item.note}</p>
+                </div>
+            `).join('');
+        }
+
+        function flipFlashcard() {
+            state.isFlashcardFlipped = !state.isFlashcardFlipped;
+            const inner = document.getElementById('flashcard-inner');
+            if (state.isFlashcardFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+        }
+
+        function nextFlashcard() {
+            if (state.savedVocab.length === 0) return;
+            state.flashcardIndex = (state.flashcardIndex + 1) % state.savedVocab.length;
+            renderVocabDeck();
+        }
+
+        function prevFlashcard() {
+            if (state.savedVocab.length === 0) return;
+            state.flashcardIndex = (state.flashcardIndex - 1 + state.savedVocab.length) % state.savedVocab.length;
+            renderVocabDeck();
+        }
+
+        function speakCurrentFlashcard() {
+            if (state.savedVocab.length === 0) return;
+            const card = state.savedVocab[state.flashcardIndex % state.savedVocab.length];
+            speakJapanese(card.word, 0.9);
+        }
+
+        // ---------------------------------------------------------------------
+        // 10. INITIALIZATION ON PAGE LOAD
+        // ---------------------------------------------------------------------
+        window.onload = function () {
+            renderRoadmap();
+            renderKanaGrid();
+            selectEpisode('ep1');
+            updateVocabBadge();
+        };
+    </script>
+</body>
+</html>
